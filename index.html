@@ -3,106 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ecommerce API tester</title>
-<link rel="icon" href="data:,">
+<meta name="theme-color" content="#ffc629">
+<title>Sạp</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ffc629' d='M2 4h28v12a4.7 4.7 0 0 1-9.3 0 4.7 4.7 0 0 1-9.4 0A4.7 4.7 0 0 1 2 16z'/><path fill='%23d93a26' d='M11.3 4h9.4v12a4.7 4.7 0 0 1-9.4 0z'/><path fill='%231c1a17' d='M5 23h22v5H5z'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap">
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
+<a class="skip" href="#main">Đến nội dung chính</a>
 <header>
-  <h1>Ecommerce API tester</h1>
-  <p id="who" role="status">Chưa đăng nhập</p>
-</header>
-
-<main>
-  <div class="col">
-    <section>
-      <h2>Tài khoản shop</h2>
-      <form id="authForm" novalidate>
-        <label>Tên shop (chỉ dùng khi đăng ký) <input name="name" value="Shop Test"></label>
-        <label>Email <input name="email" type="email" autocomplete="username"></label>
-        <label>Mật khẩu <input name="password" type="password" autocomplete="current-password"></label>
-        <div class="row">
-          <button value="login">Đăng nhập</button>
-          <button value="signup" class="alt">Đăng ký</button>
-        </div>
-      </form>
-    </section>
-
-    <section>
-      <h2>Header và token</h2>
-      <p class="hint">Sửa trực tiếp các ô này để thử key sai, token hỏng hoặc refresh token cũ.</p>
-      <form id="session">
-        <label>x-api-key <input name="apiKey" placeholder="Dán apiKey từ Postman collection" spellcheck="false" autocomplete="off"></label>
-        <label>x-client-id <input name="clientId" spellcheck="false" autocomplete="off"></label>
-        <label>authorization (access token) <input name="accessToken" spellcheck="false" autocomplete="off"></label>
-        <label>refreshToken <input name="refreshToken" spellcheck="false" autocomplete="off"></label>
-      </form>
-      <div class="row">
-        <button id="refresh" class="alt">Refresh token</button>
-        <button id="logout" class="alt">Đăng xuất</button>
-        <button id="health" class="alt">GET /</button>
-      </div>
-    </section>
-
-    <section>
-      <h2>Tạo sản phẩm</h2>
-      <form id="createForm" novalidate>
-        <label>Loại
-          <select name="product_type"><option>Clothing</option><option>Electronics</option><option>Furniture</option></select>
-        </label>
-        <label>Tên <input name="product_name" value="Ao Thun Dep"></label>
-        <label>Mô tả <textarea name="product_description" rows="2">Ao thun cotton</textarea></label>
-        <label>URL ảnh <input name="product_thumb" type="url" value="https://picsum.photos/seed/shirt/300"></label>
-        <div class="row">
-          <label>Giá <input name="product_price" type="number" value="100"></label>
-          <label>Số lượng <input name="product_quantity" type="number" value="10"></label>
-        </div>
-        <fieldset><legend>product_attributes</legend><div id="attrs"></div></fieldset>
-        <p class="hint">Ô để trống sẽ không được gửi, dùng để thử validate của server.</p>
-        <button>Tạo bản nháp</button>
-      </form>
-    </section>
+  <div class="wrap bar">
+    <a class="logo" href="/" data-link>Sạp</a>
+    <form id="search" role="search">
+      <input name="q" type="search" aria-label="Tìm sản phẩm" placeholder="Tìm áo thun, điện thoại, bàn ghế…" required>
+      <button>Tìm</button>
+    </form>
+    <nav id="account" aria-label="Tài khoản"></nav>
   </div>
-
-  <section class="products">
-    <h2>Sản phẩm</h2>
-    <nav class="row" id="views" aria-label="Danh sách sản phẩm">
-      <button data-view="public">Công khai</button>
-      <button data-view="drafts">Bản nháp của shop</button>
-      <button data-view="published">Đã đăng của shop</button>
-    </nav>
-
-    <div id="publicTools">
-      <form id="filterForm" class="row" novalidate>
-        <label>Loại
-          <select name="product_type"><option value="">Tất cả</option><option>Clothing</option><option>Electronics</option><option>Furniture</option></select>
-        </label>
-        <label>Sắp xếp
-          <select name="sort"><option value="ctime">Mới nhất</option><option value="oldest">Cũ nhất</option></select>
-        </label>
-        <label>Limit <input name="limit" type="number" value="10"></label>
-        <label>Trang <input name="page" type="number" value="1"></label>
-        <label class="grow">Shop ID <input name="product_shop" spellcheck="false"></label>
-        <button>Lọc</button>
-      </form>
-      <form id="searchForm" class="row">
-        <label class="grow">Tìm kiếm full-text <input name="q" type="search" required></label>
-        <button>Tìm</button>
-      </form>
-      <form id="detailForm" class="row">
-        <label class="grow">Xem theo product ID <input name="id" spellcheck="false" required></label>
-        <button>Xem</button>
-      </form>
-    </div>
-
-    <div id="list" aria-live="polite"></div>
-  </section>
-
-  <section class="log">
-    <div class="row between"><h2>Request log</h2><button id="clearLog" class="alt">Xoá log</button></div>
-    <div id="log"><p class="hint">Chưa có request nào.</p></div>
-  </section>
-</main>
+</header>
+<div class="awning" aria-hidden="true"></div>
+<main id="main" class="wrap" tabindex="-1"></main>
+<div id="toast" role="status"></div>
 <script type="module" src="/src/app.js"></script>
 </body>
 </html>
