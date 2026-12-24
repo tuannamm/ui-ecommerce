@@ -1,4 +1,5 @@
 import { api, authApi, getSession, setSession } from './api.js';
+import { fakeProduct, fakeShop } from './fake-data.js';
 
 const PAGE_SIZE = 12;
 const SELLER_LIMIT = 50; // fixed by the server for a shop's own lists
@@ -103,6 +104,13 @@ const handleSubmit = (form, handler) => {
 
 const field = (label, input, hint) =>
     el('label', { className: 'field' }, el('span', {}, label), input, hint && el('small', {}, hint));
+
+const fill = (form, values) => {
+    for (const [name, value] of Object.entries(values)) form.elements[name].value = value;
+};
+// call it behind import.meta.env.DEV, so a build drops the button and the fake data
+const fakeButton = (onclick) =>
+    el('button', { type: 'button', className: 'quiet fake', onclick }, 'Điền dữ liệu mẫu');
 
 // ---- pages: each returns { title, content } and may show a loading state first ----
 const homePage = async ({ params, loading }) => {
@@ -273,6 +281,7 @@ const authPage = async ({ signup, params }) => {
     const form = el(
         'form',
         { className: 'panel' },
+        import.meta.env.DEV && signup && fakeButton(() => fill(form, fakeShop())),
         signup &&
             field(
                 'Tên shop',
@@ -430,6 +439,13 @@ const newProductPage = async () => {
     const form = el(
         'form',
         { className: 'panel' },
+        import.meta.env.DEV && fakeButton(() => {
+            const values = fakeProduct();
+            type.value = values.product_type;
+            showAttributes(type.value); // the attribute inputs depend on the category
+            fill(form, values);
+            thumb.onchange();
+        }),
         field('Tên sản phẩm', text('product_name')),
         field('Danh mục', type),
         field('Mô tả', el('textarea', { name: 'product_description', rows: 4 }), 'Không bắt buộc'),

@@ -103,6 +103,7 @@ main > section { margin-top: 72px; }
 .field { display: grid; gap: 6px; align-content: start; font-weight: 500; }
 .field small { font-size: 14px; font-weight: 400; color: var(--muted); }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 20px; }
+.fake { justify-self: start; border-style: dashed; }
 .preview { width: 160px; }
 .form-error { color: #b32a18; font-weight: 500; }
 .form-error:empty { display: none; }
