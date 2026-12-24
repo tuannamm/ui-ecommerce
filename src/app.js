@@ -2,7 +2,7 @@ import { api, authApi, getSession, setSession } from './api.js';
 import { fakeProduct, fakeShop } from './fake-data.js';
 
 const PAGE_SIZE = 12;
-const SELLER_LIMIT = 50; // fixed by the server for a shop's own lists
+const SERVER_LIMIT = 50; // fixed by the server for search and a shop's own lists
 const CATEGORIES = { Clothing: 'Thời trang', Electronics: 'Điện tử', Furniture: 'Nội thất' };
 const ATTRIBUTES = {
     Clothing: ['brand', 'size', 'material'],
@@ -114,8 +114,7 @@ const fakeButton = (onclick) =>
 
 // ---- pages: each returns { title, content } and may show a loading state first ----
 const homePage = async ({ params, loading }) => {
-    const q = params.get('q');
-    if (q) return searchPage(q, loading);
+    if (params.has('q')) return searchPage(params.get('q'), loading);
 
     const type = params.get('loai') ?? '';
     const shop = params.get('shop') ?? '';
@@ -196,7 +195,9 @@ const homePage = async ({ params, loading }) => {
 };
 
 const searchPage = async (q, loading) => {
-    const title = `Kết quả cho “${q}”`;
+    // same rule as the server: blank or only quotes lists every product
+    const hasTerm = q.replaceAll('"', '').trim() !== '';
+    const title = hasTerm ? `Kết quả cho “${q}”` : 'Tất cả sản phẩm';
     loading(heading(title), skeletonGrid());
     const products = await api('GET', `/product/search/${encodeURIComponent(q)}`);
     return {
@@ -207,9 +208,17 @@ const searchPage = async (q, loading) => {
                 ? productGrid(products)
                 : notice(
                       'Không tìm thấy sản phẩm nào',
-                      'Thử từ khoá ngắn hơn, hoặc xem theo danh mục.',
-                      link('/', { className: 'button' }, 'Xem tất cả sản phẩm'),
+                      hasTerm
+                          ? 'Thử từ khoá ngắn hơn, hoặc xem theo danh mục.'
+                          : 'Chưa có sản phẩm nào được đăng bán.',
+                      link('/', { className: 'button' }, 'Về trang chủ'),
                   ),
+            products.length === SERVER_LIMIT &&
+                el(
+                    'p',
+                    { className: 'muted limit' },
+                    `Đang hiện ${SERVER_LIMIT} sản phẩm ${hasTerm ? 'khớp nhất' : 'mới nhất'}.`,
+                ),
         ],
     };
 };
@@ -401,8 +410,8 @@ const sellerPage = async ({ params, loading }) => {
                           : 'Thêm sản phẩm mới, hoặc đăng bán một bản nháp có sẵn.',
                       link('/ban-hang/moi', { className: 'button' }, 'Thêm sản phẩm'),
                   ),
-            products.length === SELLER_LIMIT &&
-                el('p', { className: 'muted' }, `Đang hiện ${SELLER_LIMIT} sản phẩm cập nhật gần nhất.`),
+            products.length === SERVER_LIMIT &&
+                el('p', { className: 'muted' }, `Đang hiện ${SERVER_LIMIT} sản phẩm cập nhật gần nhất.`),
         ],
     };
 };
@@ -603,7 +612,7 @@ document.addEventListener('click', (event) => {
 $('search').addEventListener('submit', (event) => {
     event.preventDefault();
     const q = event.target.elements.q.value.trim();
-    if (q) navigate(`/?q=${encodeURIComponent(q)}`);
+    navigate(`/?q=${encodeURIComponent(q)}`);
 });
 window.addEventListener('popstate', () => render());
 window.addEventListener('storage', (event) => event.key === 'session' && renderAccount());

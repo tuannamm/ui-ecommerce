@@ -69,6 +69,7 @@ main { padding: 32px 0 80px; }
 .photo { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; background: var(--fill); border-radius: 8px; color: var(--muted); font-size: 14px; text-align: center; }
 .photo img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
 .loading i { display: block; width: 70%; height: 18px; margin-top: 14px; border-radius: 4px; background: var(--fill); }
+.limit { margin-top: 32px; }
 .pager { display: flex; align-items: center; justify-content: center; gap: 20px; margin-top: 48px; }
 .notice { display: grid; justify-items: start; gap: 8px; margin-top: 24px; padding: 40px; background: var(--fill); border-radius: 8px; }
 .notice p { max-width: 52ch; color: var(--muted); }
